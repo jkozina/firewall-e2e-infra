@@ -1,0 +1,31 @@
+---
+# Server pod: listens on ports that should be allowed/denied
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-server
+  namespace: firewall-system
+  labels:
+    app: test-server
+spec:
+  hostNetwork: true  # Uses host network to test host-level nftables
+  containers:
+    - name: server
+      image: public.ecr.aws/nginx/nginx:stable
+      ports:
+        - containerPort: 80   # Not in allowed rules -> should be blocked from external
+        - containerPort: 443  # HTTPS -> allowed
+---
+# Client pod: sends traffic to test-server and external targets
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-client
+  namespace: firewall-system
+  labels:
+    app: test-client
+spec:
+  containers:
+    - name: client
+      image: public.ecr.aws/amazonlinux/amazonlinux:2023
+      command: ["sleep", "infinity"]
